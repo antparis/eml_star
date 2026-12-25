@@ -150,9 +150,10 @@ Branch checks: `python3 wall_and_infinity.py`, `python3 allowed_branches.py`. Fu
 
 > **Tree sizes.** The trees used and tested in this repository have RPN length 27 for + (13 eml
 > nodes) and 41 for × (20 eml nodes). These lengths coincide with the "EML Compiler" column of
-> Odrzywołek's Table 4; the expressions themselves have not been compared symbol by symbol with his
-> compiler. The "RPN-length 19 / 17" quoted earlier are the *direct-search* lengths of that table:
-> shorter, different expressions, which were **not** the ones tested.
+> Odrzywołek's Table 4. The + and × expressions of `branch_safety_final.py` were compared symbol by symbol with
+> `eml_compiler_v4.py` of his SymbolicRegressionPackage at revision `c3d890ee844146b48bf951261ac5a3fc8a51bfae`:
+> they are identical. The other scripts and the Zenodo archive were not compared.
+> The "RPN-length 19 / 17" quoted earlier are the *direct-search* lengths of that table: shorter, different expressions, which were **not** the ones tested.
 
 **Also corrected:** `eml_toolkit/core.py` returned wrong values for `E_sub`, `E_add`, `E_mul` and
 `modulus_squared` (it computed exp(z) − Log(exp(z)), i.e. exp(z) − z inside the strip), and `eml_toolkit/test_suite.py` silently fell back to

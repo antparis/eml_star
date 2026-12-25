@@ -144,10 +144,12 @@ and Odrzywołek's *RPN length K* = leaves + operators (K = 2 × nodes + 1).
 The + and × trees used and tested in this repository have 13 eml nodes (RPN length 27) and
 20 eml nodes (RPN length 41). The comparison with his Table 4 bears on *RPN lengths* only:
 these two lengths coincide with its "EML Compiler" column (27 and 41). Equal length does not
-prove equal expressions: the trees have not been
-compared symbol by symbol with `eml_compiler_v4.py`, which is not in this repository, and
-the building blocks used here do not all have compiler lengths (x − y: RPN length 11 here,
-83 in the compiler column; −x: 17 here, 57 in the compiler column). The direct-search
+prove equal expressions, so the eight arithmetic trees of `branch_safety_final.py` (exp, ln, 0, −x, x − y, x + y,
+1/x, x × y) were also compared symbol by symbol with `eml_compiler_v4.py` of his SymbolicRegressionPackage at revision
+`c3d890ee844146b48bf951261ac5a3fc8a51bfae`: they are identical. The other scripts and the Zenodo archive were not
+compared. The same pinned implementation does, however, differ from the sizes reported in the “EML Compiler”
+column of Table 4 in arXiv:2603.21852v2: subtraction is 11 symbols here versus 83 in the table; negation is 17 here
+versus 57 in the table. The direct-search
 expressions of Table 4 (RPN length 19 for +, 17 for ×) are shorter and are certainly
 **not** the trees tested here.
 
@@ -209,8 +211,9 @@ outside the strip and require domain decomposition (left to future work).
 
 Odrzywołek's archive: DOI 10.5281/zenodo.19183008 (file `eml_compiler_v4.py`).
 
-The following pseudocode shows the arithmetic trees tested in this repository. They have not
-been compared symbol by symbol with that file.
+The following pseudocode shows the arithmetic trees tested in this repository. In `branch_safety_final.py` they are
+identical, symbol by symbol, to those of `eml_compiler_v4.py` in SymbolicRegressionPackage at revision
+`c3d890ee844146b48bf951261ac5a3fc8a51bfae`. The copy in the Zenodo archive was not compared.
 
 ```python
 def eml_zero():    return eml(ONE, eml(eml(ONE, ONE), ONE))                    # 3 eml nodes (RPN length 7)
@@ -242,9 +245,11 @@ Attribution of the November 2026 results:
   the FINDINGS report) was written with Claude. ChatGPT reviewed selected
   derivations and verification outputs; this was not a full audit.
 
-In December 2026, Claude built the 53-symbol tree, reusing two blocks of ChatGPT's
-101-symbol construction, and wrote the Lean certificate `lean/EmlStarMirrors.lean`, which adapts some definitions from Odrzywołek's Lean
-development (see the notice in the file). ChatGPT ran the same certificate separately.
+In December 2026, Claude built the 53-symbol tree using the same L block as in ChatGPT’s
+101-symbol construction and an analogous, but different, P block. Claude wrote the Lean
+certificate, and ChatGPT independently reran that same certificate. The certificate,
+`lean/EmlStarMirrors.lean`, adapts some definitions from Odrzywołek's Lean development
+(see the notice in the file).
 
 None of the November and December 2026 material has yet been reviewed by a human
 mathematician.

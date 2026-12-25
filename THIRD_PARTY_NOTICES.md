@@ -1,7 +1,8 @@
 # Third-party notices
 
-The `LICENSE` file at the root covers the original material of this repository. The items below come from other
-sources and keep their own terms.
+The root MIT licence applies to original software and associated software documentation in this repository to the
+extent that Anthony Monnerot holds the rights to license them, unless otherwise noted. Third-party material keeps its
+own terms.
 
 ## 1. Odrzywołek's SymbolicRegressionPackage (MIT)
 
@@ -9,9 +10,10 @@ Source: https://github.com/VA00/SymbolicRegressionPackage, revision c3d890ee8441
 
 - `lean/EmlStarMirrors.lean`: the definitions listed at the top of the file are adapted from
   `EML/Complex/Semantics.lean` and `EML/Basic.lean`. The same notice is reproduced in the file.
-- `branch_safety_final.py`, and the scripts that reuse its arithmetic blocks (`exp`, `ln`, `zero`, `neg`, `sub`,
-  `add`, `inv`, `mul`): these expressions are the ones of `EML_toolkit/EML_compiler/eml_compiler_v4.py`, also archived
-  at https://doi.org/10.5281/zenodo.19183008.
+- `branch_safety_final.py`: its arithmetic blocks (`exp`, `ln`, `zero`, `neg`, `sub`, `add`, `inv`, `mul`) are,
+  symbol by symbol, those of `EML_toolkit/EML_compiler/eml_compiler_v4.py` at that revision. Other scripts of this
+  repository define similar blocks; they were not included in this comparison. A file of the same name is archived at
+  https://doi.org/10.5281/zenodo.19183008; it was not compared.
 
 ```text
 The MIT License (MIT)
