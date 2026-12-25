@@ -1,7 +1,7 @@
 # eml★ Project — Summary
 
 **Author:** Anthony Monnerot (Independent researcher, Champigny-sur-Marne, France)  
-**Date:** May 2, 2026 — sections 1.3, 1.4, 3.1, 4 and 5 corrected November 19, 2026  
+**Date:** May 2, 2026 — sections 1.3, 1.4, 3.1, 4 and 5 corrected November 19, 2026; sections 1.2, 1.3, 5 and 8 corrected December 2026  
 **Repository:** https://github.com/antparis/eml_star
 
 This document summarizes the eml★ project for readers who need full context.
@@ -20,13 +20,20 @@ of the NAND gate in Boolean logic.
 
 ### 1.2 The structural limitation we identified
 
-eml is holomorphic by construction. Therefore:
+Trees here are finite, built from eml, the constant 1 and the input z, with the principal logarithm.
 
-- **Theorem 2.1 (Holomorphic closure):** Every element of E = {eml,1} is holomorphic.
-- **Corollary 2.2 (UNCONDITIONAL):** Re, Im, conj ∉ E. Impossible by any finite eml tree.
+- **Theorem 2.1 (local holomorphy, corrected December 2026):** if such a tree has finite values on a nonempty open
+  set U, then U contains a smaller nonempty open set on which the tree is holomorphic.
+- **Corollary 2.2:** no such tree equals conj(z), Re(z), Im(z) or |z|² on a nonempty open subset of ℂ.
 
-This means eml alone cannot compute complex conjugate z̄, Re(z), Im(z), or |z|².
-This is not a limitation of depth — it is a structural impossibility.
+The earlier wording ("every element is holomorphic", "unconditional") was too strong: the principal logarithm is not
+continuous across its cut, so a tree need not be holomorphic everywhere it is defined. The short argument is in the
+README, section Background. For conj, Re and Im the corollary is also checked in Lean
+(`lean/EmlStarMirrors.lean`), including when infinite intermediate values are allowed; for |z|² only the written
+argument is given.
+
+The obstruction does not depend on depth. It concerns eml alone, and it does not exclude agreement on sets with empty
+interior, such as the real axis.
 
 ### 1.3 Our contribution: eml★
 
@@ -38,10 +45,20 @@ A single conjugate on the second argument. Results:
 
 | Result | Depth | Status |
 |---|---|---|
-| Cor. 2.2: Re, Im, conj ∉ {eml,1} | — | UNCONDITIONAL |
+| Cor. 2.2: no {eml, 1, z} tree equals Re, Im or conj on a nonempty open set | — | Proved, principal logarithm (see 1.2); checked in Lean |
 | Th. 3.1: z̄ = 1 − eml★(0, eml(z,1)) | rel. 2 | CONDITIONAL: Im(z) ∈ [−π, π) |
 | Th. 3.2: exact domain [−π, π) | — | CONDITIONAL, boundary proved via SymPy |
 | Th. 4.3: A_K uniformly dense in C(K, ℂ) | — | Proved via Stone–Weierstrass for the algebra A_K (see 1.4). Density of individual trees: separate, open question |
+
+Two trees use eml★ as their only gate, with leaves 1 and z. Sizes count every leaf and gate of the fully expanded
+tree. The two evaluation rules are different and must not be mixed:
+
+| Tree | Evaluation | Domain of conj(z) | Status |
+|---|---|---|---|
+| 101 symbols | strict: every intermediate value is finite | every z ≠ 0; undefined at 0 | exact SymPy judge; checked in Lean for every z ≠ 0 |
+| 53 symbols | extended: stated rules for infinities (Log 0 = ∞₋, exp ∞₋ = 0, …); infinities occur for every input | every z in ℂ, 0 included | checked in Lean |
+
+Minimality of 101 and of 53 is open.
 
 ### 1.4 Theorem 4.3 — Exact wording (corrected November 2026)
 
@@ -148,9 +165,13 @@ expressions of Table 4 (RPN length 19 for +, 17 for ×) are shorter and are cert
 
 ## 5. WHAT IS RIGOROUSLY ESTABLISHED
 
-**Unconditional (no caveats):**
-- Theorem 2.1 — Every finite eml-composition is holomorphic
-- Corollary 2.2 — Re, Im, conj cannot be expressed by eml alone
+**Proved for trees in eml alone, principal logarithm (see 1.2):**
+- Theorem 2.1 — local holomorphy: on some smaller open set, not everywhere the tree is defined
+- Corollary 2.2 — no tree equals conj, Re, Im or |z|² on a nonempty open set (Lean for conj, Re and Im)
+
+**Proved for trees in eml★ alone (Lean, `lean/EmlStarMirrors.lean`):**
+- 101 symbols, strict evaluation: conj(z) for every z ≠ 0; undefined at 0
+- 53 symbols, extended evaluation: conj(z) for every z in ℂ
 
 **Conditional on Im(z) ∈ [−π, π):**
 - Theorem 3.1 — z̄ = 1 − eml★(0, eml(z,1)) at depth 2
@@ -221,5 +242,9 @@ Attribution of the November 2026 results:
   the FINDINGS report) was written with Claude. ChatGPT reviewed selected
   derivations and verification outputs; this was not a full audit.
 
-None of the November 2026 material has yet been reviewed by a human
+In December 2026, Claude built the 53-symbol tree, reusing two blocks of ChatGPT's
+101-symbol construction, and wrote the Lean certificate `lean/EmlStarMirrors.lean`, which adapts some definitions from Odrzywołek's Lean
+development (see the notice in the file). ChatGPT ran the same certificate separately.
+
+None of the November and December 2026 material has yet been reviewed by a human
 mathematician.
