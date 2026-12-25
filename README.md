@@ -6,6 +6,47 @@
 
 ---
 
+## What eml★ adds
+
+Odrzywołek's EML operator is `eml(x, y) = exp(x) − Log(y)`, with the principal logarithm. eml★ keeps the same
+binary form and conjugates the second input:
+
+```text
+eml★(x, y) = exp(x) − Log(conj(y))
+```
+
+Conjugation reflects a complex number across the real axis: `2 + 3i` becomes `2 − 3i`. For a real second input,
+the two operators agree wherever they are defined.
+
+- **eml alone does not give conjugation.** No tree built from eml, the constant `1` and the input `z`, with finite
+  values, equals `conj(z)` on any nonempty open subset of ℂ. The same holds for `Re(z)`, `Im(z)` and `|z|²`. See
+  [Background](#background) for the argument. Agreement on sets with empty interior, such as the real axis, is
+  possible.
+- **eml★ alone does.** A 101-symbol tree built from eml★, `1` and `z` equals `conj(z)` for every `z ≠ 0` in strict
+  evaluation (every intermediate value is finite). At `z = 0` this tree is undefined. See
+  [report §17](FINDINGS_20261119_branch_safety_certificate.md) and the
+  [standalone verifier](star_only_mirror_101.py).
+- **In extended evaluation, zero is included.** A separate 53-symbol tree built from eml★, `1` and `z` equals
+  `conj(z)` for every `z` in ℂ, under stated rules for infinities (`Log 0 = ∞₋`, `exp ∞₋ = 0`, …). It passes
+  through infinite intermediate values for **every** input, not only at zero, so strict evaluation always refuses it.
+  It is not a shorter version of the 101-symbol tree: the two sizes belong to different evaluation rules.
+
+The Lean 4 certificate verifies the 101-symbol mirror for every nonzero input and its refusal at zero, the 53-symbol
+mirror in extended evaluation for every complex input, and the EML-only obstructions for conjugation, real part and
+imaginary part. The 53-symbol tree’s strict refusal follows by inspecting its fixed Log(0) subtree. The obstruction
+for `|z|²` uses the written argument below.
+
+Certificate, one file that depends only on Mathlib:
+[`lean/EmlStarMirrors.lean`](lean/EmlStarMirrors.lean). The file was written with AI assistance and has not been
+reviewed by a human mathematician.
+
+Tree sizes count every leaf and every gate of the fully expanded tree. Minimality of 53 and 101 is open.
+
+The gain is **expressiveness**: complex conjugation becomes available while the operator stays binary. It does not
+imply that calculations become faster or more accurate.
+
+---
+
 ## November 2026 update — where to look
 
 None of the November 2026 material has yet been reviewed by a human mathematician. Large language models were used
@@ -15,7 +56,7 @@ for derivations, verification code and translation; see the AI-use disclosure in
 |---|---|---|
 | The published "no branch-cut crossing" claim for the + and × trees was wrong; exact formulas and interval certificates replace it | corrected, machine-certified on stated domains | report §1–15: [`FINDINGS_20261119_branch_safety_certificate.md`](FINDINGS_20261119_branch_safety_certificate.md); `certify_branch_safety.py`; `julia_check/` |
 | A 9-symbol tree in {eml, eml★, 1} computes conj(z) on ℂ \ {0} (and at 0 in extended evaluation); 9 is minimal | exact proof + exact judge; minimality machine-certified | report §16; `exact_mirror_judge.py`, `minimality_certificate.py` |
-| eml★ alone suffices: a 101-symbol tree using eml★ as its only gate computes conj(z) in strict evaluation on ℂ \ {0}; hence eml(x, y) = eml★(x, J(y)) in 103 symbols | found by ChatGPT; exact judge (SymPy), two separately written implementations; domain argument to be reviewed; minimality open | report §17; standalone verifier [`star_only_mirror_101.py`](star_only_mirror_101.py), output `CONSOLE_20261120_star_only_mirror_101.txt` |
+| eml★ alone suffices: a 101-symbol tree using eml★ as its only gate computes conj(z) in strict evaluation on ℂ \ {0}; hence eml(x, y) = eml★(x, J(y)) for y ≠ 0, in 103 symbols | found by ChatGPT; exact judge (SymPy), two separately written implementations; domain argument checked in Lean (`lean/EmlStarMirrors.lean`); minimality open | report §17; standalone verifier [`star_only_mirror_101.py`](star_only_mirror_101.py), output `CONSOLE_20261120_star_only_mirror_101.txt` |
 | NAND / EML double toolbox: the eml brick built from NAND gates, wall-free recipes (logarithm, addition), interval certificates | measured; certificates give 11 expected verdicts out of 11 on stated domains; not reviewed | [`double_toolbox/`](double_toolbox/README.md), output `double_toolbox/CONSOLE_certificates_20261120.txt` |
 
 Reproduce (Python 3.12, `pip install -r requirements.txt`):
@@ -34,8 +75,14 @@ Odrzywołek (2026) showed that a single binary operator
 generates all classical elementary functions (continuous Sheffer basis).
 
 **Structural limitation identified** (Theorem 2.1 / Corollary 2.2):  
-eml is holomorphic by construction → z̄, Re(z), Im(z), |z|² are **unreachable**
-by any finite eml tree. This result is unconditional.
+no finite tree in {eml, 1, z}, with finite values, equals z̄, Re(z), Im(z) or |z|² on a nonempty open subset of ℂ.
+
+The principal logarithm is not holomorphic, or even continuous, across its cut, so an eml tree need not be
+holomorphic everywhere it is defined. The argument is local. Inside any open set where the tree is defined there is
+a smaller open set where it is holomorphic: build the tree node by node, and at each logarithm the input is either
+constant or, by the open mapping theorem, takes values off the cut, so one can shrink to an open set that avoids
+the cut. But z̄ is not holomorphic on any open set, and Re(z), Im(z), |z|² are real-valued and nonconstant on every
+open set, so they are not holomorphic there either. This concerns trees in eml alone, not trees that also use eml★.
 
 ---
 
@@ -49,7 +96,7 @@ A single conjugate on the second argument is sufficient to reach:
 
 | Result | Depth | Status |
 |---|---|---|
-| **Cor. 2.2**: Re, Im, conj ∉ {eml, 1} | — | **UNCONDITIONAL** |
+| **Cor. 2.2**: no tree in {eml, 1, z} equals Re, Im or conj on a nonempty open set | — | Proved for finite values, principal logarithm (local argument above) |
 | **Th. 3.1**: z̄ = 1 − eml★(0, eml(z,1)) | relative 2 | Conditional: Im(z) ∈ [−π, π) |
 | **Th. 3.2**: exact domain [−π, π) | — | Conditional; boundary −π proved via SymPy |
 | **Th. 4.3**: A_K is uniformly dense in C(K, ℂ) | — | A_K is the unital complex algebra generated by continuous tree functions on compact K in the open strip. The earlier claim that the arithmetic trees avoid all branch-cut crossings is withdrawn (see correction below). |
@@ -164,6 +211,7 @@ Both bases are valid. The choice depends on the intended application.
 | `FINDINGS_20261119_branch_safety_certificate.md` | Full report of the November 2026 work (§1–15 correction, §16 nine-symbol mirror, §17 eml★ alone) |
 | `exact_mirror_judge.py`, `global_mirror.py`, `mirror_minimality.py`, `minimality_certificate.py` | The 9-symbol mirror: exact judge, measurements, minimality certificate |
 | `star_only_mirror_101.py` | Standalone SymPy verifier of the 101-symbol mirror in eml★ alone |
+| `lean/EmlStarMirrors.lean` | Lean 4 certificate (Mathlib only): 101-symbol strict mirror, 53-symbol extended mirror, eml-only obstruction for conj, Re, Im. Checked with Lean 4.35.0; run `lake env lean` on it from a Mathlib project |
 | `exhaustive_search_mirror.py`, `exhaustive_search_star_only.py`, `orthogonal_axis.py` | Heuristic exhaustive searches; script of report §8 |
 | `double_toolbox/` | NAND / EML toolbox: eml brick in NAND gates, wall-free recipes, certificates (see its README) |
 | `CONSOLE_*.txt`, `REPLAY_*.txt` | Recorded outputs of the scripts |
@@ -202,7 +250,9 @@ version of 2026-05-13: 10.5281/zenodo.20152989.
 
 ## License
 
-MIT
+MIT. Parts of `lean/EmlStarMirrors.lean` are adapted from Odrzywołek's
+[SymbolicRegressionPackage](https://github.com/VA00/SymbolicRegressionPackage) (MIT, Copyright (c) 2016 VA00); the
+file identifies them and reproduces the licence.
 
 ---
 
