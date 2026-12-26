@@ -224,7 +224,7 @@ Both bases are valid. The choice depends on the intended application.
 | `eml_toolkit/examples_constants.py` | π/3, π/4, √2 via eml★ |
 | `eml_toolkit/test_suite.py` | Complete test suite |
 | `docs/PROJECT_SUMMARY.md` | Full project summary and theorem statuses |
-| `reference/2603_21852v2_Odrzywolek.pdf` | Source paper (Odrzywołek 2026) |
+| `reference/Odrzywolek_2603.21852v2.pdf` | Source paper (Odrzywołek 2026) |
 
 ---
 
